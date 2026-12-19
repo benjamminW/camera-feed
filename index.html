@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Camera feed</title>
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Camera feed">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ffd21f'/><circle cx='16' cy='16' r='9' fill='%23161513'/><circle cx='16' cy='16' r='4' fill='%23d8261c'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..850&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161513);--ink:light-dark(#161513,#f4f2ec);--dim:light-dark(#65615a,#a8a399);--line:light-dark(#dedbd4,#35332f);--hole:light-dark(#eceae4,#24221f);--yellow:#ffd21f;--red:light-dark(#c9211a,#ff6a5e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--yellow);color:#161513;position:sticky;top:0;z-index:5;padding:12px max(16px,calc(50vw - 620px)) 0}
+.top{display:flex;gap:12px;align-items:center}
+h1{font-size:clamp(25px,4vw,36px);font-weight:850;font-stretch:78%;line-height:1;letter-spacing:-.01em;margin:0;white-space:nowrap}
+#q{flex:1;max-width:420px;margin-left:auto;height:44px;border:2px solid #161513;border-radius:8px;background:#fff;color:#161513;padding:0 14px}
+#q::placeholder{color:#65615a}
+.btn{height:44px;border:2px solid #161513;border-radius:8px;background:none;padding:0 14px;font-weight:650;white-space:nowrap}
+.btn:hover{background:#161513;color:var(--yellow)}
+.row{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:6px -16px 0;padding:0 16px}
+.row button{flex:none;border:0;background:none;height:44px;padding:0 11px;font-weight:600;border-bottom:4px solid transparent}
+.row button:first-child{margin-left:-11px}
+.row button:hover{border-color:#16151355}.row button[aria-pressed=true]{border-color:#161513;font-weight:800}
+main{padding:0 max(16px,calc(50vw - 620px)) 60px}
+.brands{margin-top:12px;gap:8px}
+.brands button,.brands button:first-child{margin:0;height:40px;border:1px solid var(--line);border-radius:20px;padding:0 15px;font-weight:500;font-size:15px}
+.brands button:hover{border-color:var(--ink)}
+.brands button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+#note{color:var(--dim);font-size:14px;margin:12px 0 0}
+h2{font-size:26px;font-weight:800;font-stretch:80%;line-height:1.1;margin:34px 0 16px;padding-top:12px;border-top:3px solid var(--ink)}
+.day{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:30px 24px}
+article{position:relative;display:flex;flex-direction:column}
+.pic{aspect-ratio:3/2;background:var(--hole);border-radius:6px;overflow:hidden;position:relative;display:grid;place-items:center;color:var(--dim);font-weight:750;font-stretch:80%;font-size:22px;text-align:center}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vid .pic{aspect-ratio:16/9}
+.play{position:absolute;left:10px;bottom:10px;background:#161513;color:#fff;font-size:13px;font-weight:650;font-stretch:100%;padding:3px 10px;border-radius:4px}
+.by{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--dim);margin-top:6px;min-height:44px}
+.by b{color:var(--ink);font-weight:650}.by .new{color:var(--red);font-weight:750}
+h3{font-size:20px;line-height:1.2;font-weight:700;font-stretch:92%;margin:0;overflow-wrap:break-word}
+h3 a{color:inherit;text-decoration:none}h3 a::after{content:"";position:absolute;inset:0}
+article:hover h3 a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+article p{margin:7px 0 0;color:var(--dim);font-size:15px}
+.read h3{color:var(--dim);font-weight:550}
+.save{position:relative;z-index:1;margin-left:auto;border:0;background:none;height:44px;padding:0 4px;font-size:14px;font-weight:600;color:var(--dim)}
+.save:hover{color:var(--ink);text-decoration:underline}.save[aria-pressed=true]{color:var(--red)}
+.lead{grid-column:1/-1}
+@media(min-width:680px){.lead{display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:auto auto 1fr;column-gap:28px}.lead .pic{grid-row:1/4}.lead .by{margin-top:0}.lead h3{font-size:clamp(25px,3.2vw,40px);line-height:1.06;font-weight:800;font-stretch:80%}.lead p{font-size:17px}}
+#fresh{position:fixed;z-index:6;bottom:24px;left:50%;transform:translateX(-50%);background:#c9211a;color:#fff;border:0;border-radius:24px;height:48px;padding:0 22px;font-weight:700;box-shadow:0 6px 20px #0005;white-space:nowrap}
+#empty{padding:60px 0;font-size:18px;max-width:50ch}
+#end{text-align:center;color:var(--dim);padding:40px 0 0}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 32px));max-height:80vh;padding:22px}
+dialog::backdrop{background:#000a}dialog h2{border:0;margin:0;padding:0}dialog p{color:var(--dim);font-size:15px;margin:6px 0 12px}
+dialog label{display:flex;gap:12px;align-items:center;min-height:44px;border-top:1px solid var(--line)}
+dialog input{width:20px;height:20px;accent-color:#c9211a;flex:none}dialog small{margin-left:auto;color:var(--dim);font-size:13px;text-align:right}
+dialog .btn{border-color:var(--ink);margin-top:16px}
+#qr{background:#fff;padding:14px;border-radius:8px;width:max-content;max-width:100%;margin:16px auto}#qr:empty{display:none}#qr img{display:block;max-width:100%}.addr{font-weight:650;color:var(--ink);overflow-wrap:anywhere;user-select:all}
+/* On a phone the title and search scroll away and the topics stay. */
+@media(max-width:600px){header{top:-110px}.top{flex-wrap:wrap;gap:8px}#q{order:3;flex:1 0 100%;max-width:none}#srcBtn{margin-left:auto}.btn{padding:0 11px}}
+</style></head><body>
+<header>
+  <div class="top"><h1>Camera feed</h1>
+    <input id="q" type="search" placeholder="Search gear, brands, stories" aria-label="Search stories">
+    <button class="btn" id="phoneBtn" hidden>Phone</button><button class="btn" id="srcBtn">Sources</button><button class="btn" id="reload">Refresh</button></div>
+  <nav class="row" id="topics" aria-label="Topics"></nav>
+</header>
+<main>
+  <div class="row brands" id="brands" role="group" aria-label="Brands"></div>
+  <p id="note" role="status">Loading stories…</p>
+  <div id="list"></div>
+  <div id="empty" hidden></div>
+  <div id="end" hidden>That's everything.</div>
+  <div id="more" style="height:1px"></div>
+</main>
+<button id="fresh" hidden></button>
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT">Sources</h2><p>Untick anything you don't want in your feed.</p><div id="srcs"></div><button class="btn" id="done">Done</button></dialog>
+<dialog id="ph" aria-labelledby="phT"><h2 id="phT">Open on your phone</h2><p id="phMsg"></p><div id="qr"></div><p id="phAlt"></p><p id="phTip"></p><button class="btn" id="phDone">Done</button></dialog>
+<script>{
+const $=i=>document.getElementById(i),PAGE=36;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('cf-'+k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem('cf-'+k,JSON.stringify(v))}catch{}};
+const TOPICS=['All','Saved','Cameras','Lenses','Reviews','Rumors','Filmmaking','Videos','Film','Drones','Deals'];
+let topic=load('topic','All'),brand=load('brand',''),hidden=new Set(load('hidden',[])),read=new Set(load('read',[])),saved=load('saved',{});
+let all=[],pending=null,view=[],shown=0,lastDay='',grid=null,info={status:{}},polling=0;
+// "New" means it arrived since the last visit. A reload within half an hour counts as the same visit.
+const now=()=>Math.floor(Date.now()/1000);
+let visit=load('visit',null);
+if(!visit)visit={since:now()+120,last:now()};
+else if(now()-visit.last>1800)visit={since:visit.last,last:now()};
+const touch=()=>{visit.last=now();store('visit',visit)};touch();
+const onMac=['localhost','127.0.0.1'].includes(location.hostname);
+const HELP=()=>info.hosted||location.protocol==='https:'?'Check your internet connection and try again.':onMac?'Open "Camera Feed.command" again to start it.':'Check that your Mac is awake with Camera Feed open, and that this phone is on the same Wi-Fi.';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ago=t=>{const m=Math.max(1,Math.round((Date.now()/1000-t)/60));return m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':new Date(t*1000).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+const dayOf=t=>{const d=new Date(t*1000),n=new Date(),y=new Date(n-864e5);return d.toDateString()===n.toDateString()?'Today':d.toDateString()===y.toDateString()?'Yesterday':d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})};
+const isNew=s=>s.seen>visit.since&&!read.has(s.id);
+
+function chips(){
+  $('topics').replaceChildren(...TOPICS.map(t=>{const b=el('button','',t);b.setAttribute('aria-pressed',t===topic);b.onclick=()=>{topic=t;store('topic',t);draw(true)};return b}));
+  const n={};all.forEach(s=>s.brands.forEach(b=>n[b]=(n[b]||0)+1));
+  const names=Object.keys(n).sort((a,b)=>n[b]-n[a]);if(brand&&!n[brand])names.unshift(brand);
+  $('brands').replaceChildren(...['',...names].map(x=>{const b=el('button','',x||'All brands');b.setAttribute('aria-pressed',x===brand);b.onclick=()=>{brand=x===brand?'':x;store('brand',brand);draw(true)};return b}));
+}
+function card(s,lead){
+  const a=el('article',(lead?'lead ':'')+(s.video?'vid ':'')+(read.has(s.id)?'read':'')),p=el('div','pic',s.source);
+  if(s.img){const i=el('img');i.alt='';i.loading=lead?'eager':'lazy';i.referrerPolicy='no-referrer';i.onerror=()=>i.remove();i.src=s.img;p.append(i)}
+  if(s.video)p.append(el('span','play','Video'));
+  const by=el('div','by');by.append(el('b','',s.source),el('span','',ago(s.time)));if(isNew(s))by.append(el('span','new','New'));
+  const b=el('button','save'),mark=()=>{const on=!!saved[s.id];b.textContent=on?'Saved':'Save';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Remove from saved: ':'Save: ')+s.title)};
+  b.onclick=()=>{saved[s.id]?delete saved[s.id]:saved[s.id]=s;store('saved',saved);mark()};mark();by.append(b);
+  const h=el('h3'),l=el('a','',s.title);l.href=/^https?:/.test(s.id)?s.id:'#';l.target='_blank';l.rel='noopener noreferrer';
+  l.onclick=l.onauxclick=()=>{read.add(s.id);store('read',[...read].slice(-4000));a.classList.add('read');by.querySelector('.new')?.remove()};
+  h.append(l);a.append(p,by,h);if(s.text)a.append(el('p','',s.text));return a;
+}
+function more(){
+  for(const s of view.slice(shown,shown+PAGE)){
+    const d=dayOf(s.time);
+    if(d!==lastDay){lastDay=d;grid=el('div','day');$('list').append(el('h2','',d),grid);grid.append(card(s,!!s.img))}
+    else grid.append(card(s,false));
+  }
+  shown=Math.min(view.length,shown+PAGE);$('end').hidden=!view.length||shown<view.length;
+}
+function draw(top){
+  const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  view=(topic==='Saved'?Object.values(saved).sort((a,b)=>b.time-a.time):all.filter(s=>!hidden.has(s.source))).filter(s=>
+    (topic==='All'||topic==='Saved'||(topic==='Videos'?s.video:s.topics.includes(topic)))&&(!brand||s.brands.includes(brand))&&
+    (!words.length||(h=>words.every(w=>h.includes(w)))((s.title+' '+s.text+' '+s.source+' '+s.brands.join(' ')).toLowerCase())));
+  shown=0;lastDay='';$('list').replaceChildren();chips();
+  if(top)scrollTo(0,0);
+  more();fill();
+  $('empty').hidden=!!view.length||!info.updated;
+  $('empty').textContent=topic==='Saved'&&!Object.keys(saved).length?'Nothing saved yet. Press Save on any story and it will stay here.':'No stories match. Try another topic, brand or search.';
+  note();
+}
+const fill=()=>{while(shown<view.length&&$('more').getBoundingClientRect().top<innerHeight+1200)more()};
+function note(){
+  if(!info.updated){$('note').textContent=info.down?'Can\'t reach the feed. '+HELP():'Collecting stories for the first time. This takes a few seconds.';return}
+  const n=view.filter(isNew).length;
+  $('note').textContent=info.down?'The feed has stopped updating. '+HELP():view.length+(view.length===1?' story':' stories')+(n?', '+n+' new since your last visit':'')+'. Updated '+ago(info.updated)+'.';
+}
+async function pull(apply){
+  try{const r=await fetch('feed.json',{cache:'no-store'});if(!r.ok)throw 0;info=await r.json()}catch{info.down=true;note();return}
+  const have=new Set(all.map(s=>s.id)),add=info.stories.filter(s=>!have.has(s.id)&&!hidden.has(s.source)).length;
+  if(apply||!all.length||(add&&scrollY<50)){all=info.stories;pending=null;$('fresh').hidden=true;draw()}
+  else if(add){pending=info.stories;$('fresh').textContent='Show '+add+(add===1?' new story':' new stories');$('fresh').hidden=false;note()}
+  else note();
+  $('reload').textContent=info.busy?'Refreshing…':'Refresh';
+  if(info.busy&&!polling)polling=setTimeout(()=>{polling=0;pull()},2500);
+}
+$('fresh').onclick=()=>{all=pending||all;pending=null;$('fresh').hidden=true;draw(true)};
+$('reload').onclick=async()=>{$('reload').textContent='Refreshing…';if(!info.hosted)try{await fetch('/api/refresh',{method:'POST'})}catch{}await pull(true)};
+$('srcBtn').onclick=()=>{
+  $('srcs').replaceChildren(...Object.entries(info.status).map(([n,err])=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=!hidden.has(n);
+    c.onchange=()=>{c.checked?hidden.delete(n):hidden.add(n);store('hidden',[...hidden]);draw(true)};
+    l.append(c,el('span','',n),el('small','',err?'Not responding':all.filter(s=>s.source===n).length+' stories'));return l}));$('dlg').showModal()};
+$('done').onclick=()=>$('dlg').close();
+$('phoneBtn').hidden=!onMac;
+const qrLib=()=>self.QRCode?Promise.resolve():new Promise((ok,no)=>{const s=el('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.integrity='sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU';s.crossOrigin='anonymous';s.onload=ok;s.onerror=no;document.head.append(s)});
+$('phoneBtn').onclick=async()=>{
+  $('qr').replaceChildren();$('phAlt').textContent=$('phTip').textContent='';$('phMsg').textContent='Finding this Mac on your Wi-Fi…';$('ph').showModal();
+  let links=[];try{links=await(await fetch('/api/phone')).json()}catch{}
+  if(!links.length){$('phMsg').textContent='This Mac isn\'t on a network. Connect it to Wi-Fi and try again.';return}
+  let qr=true;try{await qrLib();new QRCode($('qr'),{text:links[0],width:220,height:220})}catch{qr=false}
+  const away=links[0].startsWith('https:');
+  $('phMsg').textContent=away?(qr?'Point your phone\'s camera at this code. It works anywhere, even when this Mac is off.':'Type this address into your phone\'s browser. It works anywhere, even when this Mac is off.'):qr?'Put your phone on the same Wi-Fi as this Mac, then point its camera at this code.':'Put your phone on the same Wi-Fi as this Mac, then type this address into its browser.';
+  $('phAlt').replaceChildren(qr?'Or type ':'',el('span','addr',links[0]));if(links[1])$('phAlt').append('. If that doesn\'t open, try ',el('span','addr',links[1]));
+  $('phTip').textContent='To keep it handy, use Add to Home Screen in your phone\'s browser menu.';
+};
+$('phDone').onclick=()=>$('ph').close();
+let typing;$('q').oninput=()=>{clearTimeout(typing);typing=setTimeout(()=>draw(true),150)};
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT/.test(e.target.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('q').focus()}});
+addEventListener('scroll',fill,{passive:true});addEventListener('resize',fill);
+setInterval(()=>{if(!document.hidden){touch();pull()}},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+chips();pull();
+}</script></body></html>
